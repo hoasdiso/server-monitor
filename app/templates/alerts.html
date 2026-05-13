@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}告警记录 — 服务器监控{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center mb-3 gap-3">
+  <h5 class="mb-0">告警记录</h5>
+  {% if active_count > 0 %}
+  <span class="badge bg-danger fs-6">{{ active_count }} 条活跃告警</span>
+  {% else %}
+  <span class="badge bg-success fs-6">系统正常</span>
+  {% endif %}
+</div>
+
+<div class="mb-3 d-flex gap-2">
+  <button class="btn btn-sm btn-outline-secondary filter-btn active" data-filter="all">全部</button>
+  <button class="btn btn-sm btn-outline-danger filter-btn" data-filter="triggered">活跃</button>
+  <button class="btn btn-sm btn-outline-success filter-btn" data-filter="resolved">已恢复</button>
+</div>
+
+<div class="card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>级别</th>
+          <th>指标</th>
+          <th>告警内容</th>
+          <th>阈值</th>
+          <th>实际值</th>
+          <th>触发时间</th>
+          <th>恢复时间</th>
+          <th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts %}
+        <tr class="alert-row" data-status="{{ a.status.value }}">
+          <td>
+            {% if a.severity.value == 'critical' %}
+            <span class="badge bg-danger">严重</span>
+            {% else %}
+            <span class="badge bg-warning text-dark">警告</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if a.metric_type.value == 'cpu' %}CPU
+            {% elif a.metric_type.value == 'memory' %}内存
+            {% else %}磁盘{% endif %}
+          </td>
+          <td>{{ a.message }}</td>
+          <td>{{ a.threshold }}%</td>
+          <td>{{ "%.1f"|format(a.current_value) }}%</td>
+          <td>{{ a.triggered_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>
+            {% if a.resolved_at %}
+            {{ a.resolved_at.strftime('%Y-%m-%d %H:%M:%S') }}
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if a.status.value == 'triggered' %}
+            <button class="btn btn-sm btn-outline-success resolve-btn" data-id="{{ a.id }}">
+              手动恢复
+            </button>
+            {% else %}
+            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>已恢复</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="text-center text-muted py-4">暂无告警记录</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+    document.querySelectorAll('.alert-row').forEach(row => {
+      row.style.display = (filter === 'all' || row.dataset.status === filter) ? '' : 'none';
+    });
+  });
+});
+
+document.querySelectorAll('.resolve-btn').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    const id = btn.dataset.id;
+    btn.disabled = true;
+    const res = await fetch(`/api/alerts/${id}/resolve`, { method: 'POST' });
+    if (res.ok) location.reload();
+    else btn.disabled = false;
+  });
+});
+</script>
+{% endblock %}

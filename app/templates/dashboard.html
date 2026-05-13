@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 — 服务器监控{% endblock %}
+
+{% block alert_banner %}
+<div id="criticalBanner" class="alert-banner d-none">
+  <i class="bi bi-exclamation-triangle-fill me-2"></i>
+  <span id="criticalBannerText">存在严重告警</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h6 class="card-title text-muted">CPU 使用率</h6>
+        <div id="chartCpu" style="height:180px;"></div>
+        <div class="mt-1 fs-5 fw-bold" id="valCpu">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h6 class="card-title text-muted">内存使用率</h6>
+        <div id="chartMem" style="height:180px;"></div>
+        <div class="mt-1 fs-5 fw-bold" id="valMem">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h6 class="card-title text-muted">磁盘使用率</h6>
+        <div id="chartDisk" style="height:180px;"></div>
+        <div class="mt-1 fs-5 fw-bold" id="valDisk">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-body text-center">
+        <h6 class="card-title text-muted">网络速率</h6>
+        <div id="chartNet" style="height:180px;"></div>
+        <div class="mt-1 fs-5 fw-bold" id="valNet">—</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-12 col-xl-6">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title text-muted">CPU 趋势（近60分钟）</h6>
+        <div id="chartCpuTrend" style="height:220px;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-6">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-title text-muted">内存趋势（近60分钟）</h6>
+        <div id="chartMemTrend" style="height:220px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row mt-3">
+  <div class="col-12 text-end text-muted small" id="lastUpdate">上次更新：—</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
